@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PRISMA | Diversidad Recreativa Coro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+      body {
+        font-family: 'Inter', sans-serif;
+        background-color: #020617;
+      }
+      .hide-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+      .hide-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useState, useEffect } = React;
+
+      // Wrapper para Iconos Lucide [cite: 27-34]
+      const Icon = ({ name, size = 20, className = '' }) => {
+        useEffect(() => {
+          if (window.lucide) {
+            window.lucide.createIcons();
+          }
+        }, [name]);
+        return (
+          <i
+            data-lucide={name}
+            style={{ width: size, height: size }}
+            className={className}
+          ></i>
+        );
+      };
+
+      // Datos de locales extraídos del documento [cite: 36-82]
+      const VENUES = [
+        {
+          id: 1,
+          name: 'La Casona del Viento',
+          type: 'Gastrobar & Jazz',
+          area: 'Zona Colonial',
+          mood: 'chill',
+          description:
+            'Una casa colonial restaurada con patio interno. Ambiente relajado, ideal para conversar.',
+          rating: 4.8,
+          features: { planta: true, ac: true, zelle: true, parking: true },
+          image:
+            'https://images.unsplash.com/photo-1514362545857-3bc16549766b?auto=format&fit=crop&w=800&q=80',
+          tags: ['Planta Eléctrica', 'LGBTQ+ Friendly'],
+        },
+        {
+          id: 2,
+          name: 'Médanos Club',
+          type: 'Discoteca',
+          area: 'Av. Independencia',
+          mood: 'rumba',
+          description:
+            'El centro de la fiesta. Luces estroboscópicas, reggaeton y electrónica.',
+          rating: 4.2,
+          features: { planta: true, ac: true, zelle: true, parking: true },
+          image:
+            'https://images.unsplash.com/photo-1566737236500-c8ac43014a67?auto=format&fit=crop&w=800&q=80',
+          tags: ['DJ en Vivo', 'Seguridad VIP'],
+        },
+        {
+          id: 3,
+          name: 'Patio Los Adoquines',
+          type: 'Café Cultural',
+          area: 'Paseo Talavera',
+          mood: 'cultural',
+          description:
+            'Espacio al aire libre para música acústica. Pet friendly y neurodivergente friendly.',
+          rating: 4.9,
+          features: { planta: false, ac: false, zelle: true, parking: false },
+          image:
+            'https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=800&q=80',
+          tags: ['Pet Friendly', 'Neurodivergente Safe'],
+        },
+      ];
+
+      function App() {
+        const [view, setView] = useState('onboarding');
+        const [selectedMood, setSelectedMood] = useState(null);
+        const [selectedVenue, setSelectedVenue] = useState(null);
+        const [filters, setFilters] = useState({
+          planta: false,
+          ac: false,
+          zelle: false,
+        });
+
+        // Lógica de filtrado [cite: 90-96]
+        const filteredVenues = VENUES.filter((v) => {
+          if (selectedMood && v.mood !== selectedMood) return false;
+          if (filters.planta && !v.features.planta) return false;
+          if (filters.ac && !v.features.ac) return false;
+          if (filters.zelle && !v.features.zelle) return false;
+          return true;
+        });
+
+        // Pantalla de Bienvenida [cite: 98-118]
+        if (view === 'onboarding') {
+          return (
+            <div className="min-h-screen bg-slate-950 text-white flex flex-col items-center justify-center p-6 text-center">
+              <h1 className="text-5xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-500 mb-2">
+                PRISMA
+              </h1>
+              <p className="text-slate-400 text-sm mb-12 tracking-widest uppercase">
+                Coro, Venezuela
+              </p>
+              <h2 className="text-xl font-semibold mb-6">
+                ¿Cuál es tu vibe hoy?
+              </h2>
+              <div className="grid grid-cols-2 gap-4 w-full max-w-sm">
+                {[
+                  {
+                    id: 'chill',
+                    label: 'Chill',
+                    icon: 'moon',
+                    color: 'indigo',
+                  },
+                  { id: 'rumba', label: 'Rumba', icon: 'zap', color: 'red' },
+                  {
+                    id: 'cultural',
+                    label: 'Cultura',
+                    icon: 'music',
+                    color: 'emerald',
+                  },
+                  {
+                    id: 'gastro',
+                    label: 'Gastro',
+                    icon: 'coffee',
+                    color: 'orange',
+                  },
+                ].map((m) => (
+                  <button
+                    key={m.id}
+                    onClick={() => {
+                      setSelectedMood(m.id);
+                      setView('home');
+                    }}
+                    className="p-4 bg-slate-900 border border-slate-800 rounded-2xl flex flex-col items-center gap-2 hover:border-white transition-all"
+                  >
+                    <Icon name={m.icon} className={`text-${m.color}-400`} />
+                    <span className="text-sm font-medium">{m.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          );
+        }
+
+        // Detalle del Lugar [cite: 121-146]
+        if (view === 'detail' && selectedVenue) {
+          return (
+            <div className="min-h-screen bg-slate-950 text-white pb-20">
+              <div className="relative h-64">
+                <img
+                  src={selectedVenue.image}
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950"></div>
+                <button
+                  onClick={() => setView('home')}
+                  className="absolute top-4 left-4 p-2 bg-black/50 rounded-full"
+                >
+                  <Icon name="arrow-left" />
+                </button>
+              </div>
+              <div className="p-6">
+                <h2 className="text-3xl font-bold">{selectedVenue.name}</h2>
+                <p className="text-indigo-400 mb-4">
+                  {selectedVenue.type} • {selectedVenue.area}
+                </p>
+                <p className="text-slate-400 text-sm mb-6 leading-relaxed">
+                  {selectedVenue.description}
+                </p>
+                <h3 className="font-bold mb-3 uppercase text-xs text-slate-500 tracking-widest">
+                  Infraestructura
+                </h3>
+                <div className="grid grid-cols-2 gap-3 mb-6">
+                  <div
+                    className={`p-3 rounded-xl border ${
+                      selectedVenue.features.planta
+                        ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400'
+                        : 'border-slate-800 text-slate-600 opacity-50'
+                    }`}
+                  >
+                    <Icon name="zap" size={16} className="inline mr-2" /> Planta
+                  </div>
+                  <div
+                    className={`p-3 rounded-xl border ${
+                      selectedVenue.features.ac
+                        ? 'border-cyan-500/30 bg-cyan-500/10 text-cyan-400'
+                        : 'border-slate-800 text-slate-600 opacity-50'
+                    }`}
+                  >
+                    <Icon name="wind" size={16} className="inline mr-2" /> Aire
+                    Acond.
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        }
+
+        // Vista Principal (Home/Lista) [cite: 149-194]
+        return (
+          <div className="min-h-screen bg-slate-950 text-white">
+            <header className="sticky top-0 bg-slate-950/80 backdrop-blur-lg border-b border-slate-900 p-4 z-50">
+              <div className="flex justify-between items-center mb-4">
+                <h1 className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-500">
+                  PRISMA
+                </h1>
+                <Icon name="shield" className="text-red-500" />
+              </div>
+              <div className="flex gap-2 overflow-x-auto hide-scrollbar">
+                <button
+                  onClick={() =>
+                    setFilters((f) => ({ ...f, planta: !f.planta }))
+                  }
+                  className={`px-3 py-1.5 rounded-full text-xs font-bold border ${
+                    filters.planta
+                      ? 'bg-indigo-600 border-indigo-500'
+                      : 'bg-slate-900 border-slate-800'
+                  }`}
+                >
+                  <Icon name="zap" size={12} className="inline mr-1" /> Planta
+                </button>
+                <button
+                  onClick={() => setFilters((f) => ({ ...f, ac: !f.ac }))}
+                  className={`px-3 py-1.5 rounded-full text-xs font-bold border ${
+                    filters.ac
+                      ? 'bg-indigo-600 border-indigo-500'
+                      : 'bg-slate-900 border-slate-800'
+                  }`}
+                >
+                  <Icon name="wind" size={12} className="inline mr-1" /> Aire
+                  Acond.
+                </button>
+                <button
+                  onClick={() => setFilters((f) => ({ ...f, zelle: !f.zelle }))}
+                  className={`px-3 py-1.5 rounded-full text-xs font-bold border ${
+                    filters.zelle
+                      ? 'bg-indigo-600 border-indigo-500'
+                      : 'bg-slate-900 border-slate-800'
+                  }`}
+                >
+                  <Icon name="smartphone" size={12} className="inline mr-1" />{' '}
+                  Zelle
+                </button>
+              </div>
+            </header>
+            <main className="p-4 space-y-4 pb-24">
+              {filteredVenues.map((v) => (
+                <div
+                  key={v.id}
+                  onClick={() => {
+                    setSelectedVenue(v);
+                    setView('detail');
+                  }}
+                  className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden active:scale-95 transition-transform"
+                >
+                  <div className="h-40 relative">
+                    <img src={v.image} className="w-full h-full object-cover" />
+                    <div className="absolute top-2 right-2 bg-black/60 px-2 py-1 rounded-lg text-xs font-bold">
+                      ★ {v.rating}
+                    </div>
+                  </div>
+                  <div className="p-4">
+                    <h3 className="font-bold text-lg">{v.name}</h3>
+                    <p className="text-indigo-400 text-xs font-bold uppercase mb-2">
+                      {v.type}
+                    </p>
+                    <div className="flex gap-2">
+                      {v.tags.slice(0, 2).map((t) => (
+                        <span
+                          key={t}
+                          className="text-[10px] bg-slate-800 px-2 py-1 rounded text-slate-400"
+                        >
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </main>
+            <nav className="fixed bottom-0 w-full bg-slate-950 border-t border-slate-900 flex justify-around p-4">
+              <button className="text-indigo-500 flex flex-col items-center">
+                <Icon name="search" />
+                <span className="text-[10px] mt-1">Explorar</span>
+              </button>
+              <button className="text-slate-600 flex flex-col items-center">
+                <Icon name="map" />
+                <span className="text-[10px] mt-1">Mapa</span>
+              </button>
+              <button className="text-slate-600 flex flex-col items-center">
+                <Icon name="heart" />
+                <span className="text-[10px] mt-1">Favoritos</span>
+              </button>
+            </nav>
+          </div>
+        );
+      }
+
+      const root = ReactDOM.createRoot(document.getElementById('root'));
+      root.render(<App />);
+    </script>
+  </body>
+</html>
